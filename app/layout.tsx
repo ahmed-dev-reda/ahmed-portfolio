@@ -1,59 +1,56 @@
 import type { Metadata } from "next";
 
 import "./globals.css";
-import { Anton, Cairo, Inter } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
-import Header from "@/components/sections/header";
-import AppToaster from "@/components/providers/toaster";
-import { I18nProvider } from "@/components/providers/i18n";
 
-const anton = Anton({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-anton",
-});
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-
-const cairo = Cairo({
+const plexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic", "latin"],
-  variable: "--font-cairo",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex-arabic",
 });
 
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+});
 const siteUrl = "https://ahmedreda-dev.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
 
   title: {
-    default: "Ahmed Reda | Frontend Developer",
-    template: "%s | Ahmed Reda",
+    default: "أحمد رضا | مطور مواقع ويب",
+    template: "%s | أحمد رضا",
   },
 
   description:
-    "Ahmed Reda is a Frontend Developer specializing in React, Next.js, TypeScript, Tailwind CSS, and modern web development.",
+    "أحمد رضا، مطور مواقع ويب (Web Developer) متخصص في بناء وتطوير مواقع وتطبيقات ويب حديثة وسريعة ومتجاوبة باستخدام React وNext.js وTypeScript وTailwind CSS.",
 
   keywords: [
-    "Ahmed Reda",
-    "Frontend Developer",
-    "Frontend Engineer",
+    "أحمد رضا",
+    "مطور مواقع ويب",
+    "مطور ويب",
+    "Web Developer",
+    "Full Stack Developer",
     "React Developer",
     "Next.js Developer",
     "JavaScript Developer",
     "TypeScript Developer",
+    "Frontend Developer",
+    "Backend Developer",
     "Tailwind CSS",
     "Redux",
-    "Web Developer",
+    "تطوير مواقع",
+    "تصميم وتطوير مواقع",
+    "برمجة مواقع",
+    "إنشاء مواقع إلكترونية",
   ],
 
-  authors: [
-    {
-      name: "Ahmed Reda",
-    },
-  ],
+  authors: [{ name: "أحمد رضا" }],
 
-  creator: "Ahmed Reda",
-  publisher: "Ahmed Reda",
+  creator: "أحمد رضا",
+  publisher: "أحمد رضا",
 
   alternates: {
     canonical: "/",
@@ -61,30 +58,30 @@ export const metadata: Metadata = {
 
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "ar_EG",
     url: siteUrl,
-    siteName: "Ahmed Reda | Frontend Developer",
+    siteName: "أحمد رضا | مطور مواقع ويب",
 
-    title: "Ahmed Reda | Frontend Developer",
+    title: "أحمد رضا | مطور مواقع ويب",
 
     description:
-      "Frontend Developer building modern, fast, and scalable web experiences with React and Next.js.",
+      "مطور مواقع ويب أعمل على بناء وتطوير مواقع وتطبيقات ويب حديثة وسريعة وقابلة للتطوير باستخدام أحدث التقنيات.",
 
     images: [
       {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Ahmed Reda - Frontend Developer",
+        alt: "أحمد رضا - مطور مواقع ويب",
       },
     ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "Ahmed Reda | Frontend Developer",
+    title: "أحمد رضا | مطور مواقع ويب",
     description:
-      "Frontend Developer building modern web experiences with React and Next.js.",
+      "مطور مواقع ويب متخصص في بناء وتطوير تجارب ويب حديثة باستخدام React وNext.js.",
     images: ["/og-image.jpg"],
   },
 
@@ -111,21 +108,18 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html suppressHydrationWarning className="dark" lang="en" dir="ltr">
+    <html suppressHydrationWarning lang="ar" dir="rtl">
       <body
-        className={`${anton.variable} ${inter.variable} ${cairo.variable} min-h-full bg-background font-body text-foreground antialiased`}
+        className={`${plexArabic.variable} ${jetbrainsMono.variable} min-h-full bg-background font-body text-foreground antialiased`}
       >
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
+          defaultTheme="light"
           enableSystem={false}
+          disableTransitionOnChange
           themes={["dark", "light"]}
         >
-          <I18nProvider>
-            <Header />
-            {children}
-            <AppToaster />
-          </I18nProvider>
+          {children}
         </ThemeProvider>
       </body>
     </html>

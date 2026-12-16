@@ -1,89 +1,68 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--card);
-  --color-popover-foreground: var(--card-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: #ef4444;
-  --color-destructive-foreground: #ffffff;
   --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
 
-  /* Thomas-style palette (from Home.svg design) */
-  --color-lime: #d3e97a;
-  --color-lime-hover: #c2e061;
-  --color-surface: #1a1a1a;
-  --color-surface-low: #131313;
-  --color-surface-high: #222222;
-  --color-surface-lowest: #0a0a0a;
-  --color-muted-line: #484848;
-
-  --font-display: var(--font-anton), "Anton", sans-serif;
-  --font-headline: var(--font-anton), "Anton", sans-serif;
-  --font-body: var(--font-inter), "Inter", sans-serif;
-  --font-arabic: "Cairo", sans-serif;
-
-  /* lime tinted for accents on text; light mode uses the darker variant */
-  --color-lime-text: var(--lime-text);
+  --font-display: var(--font-plex-arabic), "IBM Plex Sans Arabic", sans-serif;
+  --font-headline: var(--font-plex-arabic), "IBM Plex Sans Arabic", sans-serif;
+  --font-body: var(--font-plex-arabic), "IBM Plex Sans Arabic", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", monospace;
 
   --radius-xl: 20px;
-  --radius-lg: 16px;
   --radius-md: 12px;
   --radius-sm: 8px;
 }
 
+/*
+ * Palette tokens. Light is the default; next-themes puts `.dark` on <html>,
+ * which flips both the semantic tokens and the `light-*` palette that the
+ * `light-*` utilities resolve to (see @theme inline below).
+ */
 :root,
-.dark {
-  --background: #0a0a0a;
-  --foreground: #ffffff;
-  --card: #1a1a1a;
-  --card-foreground: #ffffff;
-  --primary: #d3e97a;
-  --primary-foreground: #1a2a00;
-  --secondary: #c7c7c7;
-  --secondary-foreground: #1a1a1a;
-  --muted: #222222;
-  --muted-foreground: #c7c7c7;
-  --accent: #d3e97a;
-  --accent-foreground: #1a2a00;
-  --border: #484848;
-  --input: #1a1a1a;
-  --ring: #d3e97a;
-  --lime-text: #cae367;
-}
-
-/* Lime-tinted light theme */
 .light {
   --background: #f6f5ee;
   --foreground: #17181a;
-  --card: #ffffff;
-  --card-foreground: #17181a;
-  --primary: #d3e97a;
-  --primary-foreground: #1a2a00;
-  --secondary: #4b4f42;
-  --secondary-foreground: #f6f5ee;
-  --muted: #e9eae0;
-  --muted-foreground: #4b4f42;
-  --accent: #94b01f;
-  --accent-foreground: #1a2a00;
   --border: #d7d8cc;
-  --input: #ffffff;
-  --ring: #94b01f;
-  --lime-text: #5a7d00;
+
+  --light-primary: #08090a;
+  --light-on-primary: #ffffff;
+  --light-primary-container: #1b1c1d;
+  --light-secondary-container: #f4f4f5;
+  --light-on-secondary-container: #18181b;
+  --light-background: #ffffff;
+  --light-on-background: #08090a;
+  --light-surface: #ffffff;
+  --light-surface-container-low: #fafafa;
+  --light-surface-container: #f5f5f5;
+  --light-on-surface: #08090a;
+  --light-on-surface-variant: #52525b;
+  --light-outline-variant: #e5e7eb;
+  --light-inverse-surface: #08090a;
+  --light-inverse-on-surface: #ffffff;
+}
+
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ffffff;
+  --border: #484848;
+
+  --light-primary: #fafafa;
+  --light-on-primary: #08090a;
+  --light-primary-container: #d4d4d8;
+  --light-secondary-container: #27272a;
+  --light-on-secondary-container: #f4f4f5;
+  --light-background: #0a0a0b;
+  --light-on-background: #fafafa;
+  --light-surface: #0a0a0b;
+  --light-surface-container-low: #141416;
+  --light-surface-container: #18181b;
+  --light-on-surface: #fafafa;
+  --light-on-surface-variant: #a1a1aa;
+  --light-outline-variant: #27272a;
+  --light-inverse-surface: #fafafa;
+  --light-inverse-on-surface: #08090a;
 }
 
 /* circular reveal for the theme switch (driven from ThemeToggle) */
@@ -99,6 +78,9 @@
   }
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    /* keep the layout from jumping when the menu locks body scrolling */
+    scrollbar-gutter: stable;
   }
   body {
     @apply bg-background text-foreground font-body antialiased;
@@ -111,42 +93,101 @@
   }
 }
 
+/* ── Portfolio design system ──────────────────────────────────────────────── */
+/* The page uses the "light-*" tokens; their values live in @theme below and are
+   swapped between the light and dark palettes in :root/.dark above. */
+@theme inline {
+  --color-upwork-green: #14a800;
+
+  /* Light design tokens resolve to CSS vars so `.dark` can flip them. */
+  --color-light-primary: var(--light-primary);
+  --color-light-on-primary: var(--light-on-primary);
+  --color-light-primary-container: var(--light-primary-container);
+  --color-light-secondary-container: var(--light-secondary-container);
+  --color-light-on-secondary-container: var(--light-on-secondary-container);
+  --color-light-background: var(--light-background);
+  --color-light-on-background: var(--light-on-background);
+  --color-light-surface: var(--light-surface);
+  --color-light-surface-container-low: var(--light-surface-container-low);
+  --color-light-surface-container: var(--light-surface-container);
+  --color-light-on-surface: var(--light-on-surface);
+  --color-light-on-surface-variant: var(--light-on-surface-variant);
+  --color-light-outline-variant: var(--light-outline-variant);
+  --color-light-inverse-surface: var(--light-inverse-surface);
+  --color-light-inverse-on-surface: var(--light-inverse-on-surface);
+
+  /* the whole design is set in IBM Plex Sans Arabic; code snippets use JetBrains Mono */
+  --font-title: var(--font-plex-arabic), "IBM Plex Sans Arabic", sans-serif;
+  --font-label: var(--font-plex-arabic), "IBM Plex Sans Arabic", sans-serif;
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+  --spacing-section-lg: 128px;
+
+  --text-display-lg: 64px;
+  --text-display-lg--line-height: 74px;
+  --text-display-lg--letter-spacing: -1.5px;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 40px;
+  --text-display-lg-mobile--letter-spacing: -0.5px;
+  --text-display-lg-mobile--font-weight: 700;
+
+  --text-headline-lg: 38px;
+  --text-headline-lg--line-height: 48px;
+  --text-headline-lg--letter-spacing: -0.8px;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-lg-mobile: 26px;
+  --text-headline-lg-mobile--line-height: 34px;
+  --text-headline-lg-mobile--letter-spacing: -0.4px;
+  --text-headline-lg-mobile--font-weight: 700;
+
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 34px;
+  --text-headline-md--letter-spacing: -0.2px;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-lg: 20px;
+  --text-title-lg--line-height: 30px;
+  --text-title-lg--font-weight: 600;
+
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 30px;
+
+  --text-body-md: 15px;
+  --text-body-md--line-height: 26px;
+
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 22px;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 500;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.2px;
+  --text-label-sm--font-weight: 500;
+}
+
 /* respect reduced-motion: no smooth scrolling when users opt out */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-}
 
-/* ── Arabic (RTL) ──────────────────────────────────────────────────────────── */
-/* Cairo takes over both the body and the display font; Anton has no Arabic
-   glyphs, and wide tracking is meaningless on Arabic script. */
-/* next/font defines --font-anton / --font-inter on <body>, so the Arabic
-   override must also target <body> to win the cascade */
-html[lang="ar"] body {
-  --font-anton: var(--font-cairo), "Cairo", sans-serif;
-  --font-inter: var(--font-cairo), "Cairo", sans-serif;
-}
-html[lang="ar"] *,
-html[lang="ar"] *::before,
-html[lang="ar"] *::after {
-  letter-spacing: normal;
-}
-html[lang="ar"] .display-heading {
-  font-weight: 700;
-  letter-spacing: normal;
-}
-
-@layer utilities {
-  .display-heading {
-    @apply font-display uppercase;
-    letter-spacing: 0.02em;
+  /* react-fast-marquee animates via a library class, so it needs !important */
+  .rfm-marquee {
+    animation: none !important;
   }
-  .section-divider {
-    /* border removed per design update */
-  }
-}
-
-body {
-  cursor: default;
 }

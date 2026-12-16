@@ -1,187 +1,135 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useActionState } from "react";
-import { toast } from "sonner";
+import { Send } from "lucide-react";
+import { useActionState, useEffect, useRef } from "react";
 
-import { portfolio, socials } from "@/components/data";
-import { sendContactMessage } from "@/app/actions/contact";
-import Reveal from "@/components/sections/reveal";
-import { useI18n } from "@/components/providers/i18n";
+import { sendContactMessage, type ContactState } from "@/app/actions/contact";
 
-const inputClasses =
-  "w-full rounded-md border border-[#484848] bg-card/50 px-4 py-3 text-sm text-foreground outline-none backdrop-blur-md transition placeholder:text-secondary focus:border-lime focus:bg-card/70";
+import { contact } from "./content";
+import { Reveal } from "./reveal";
 
-const initialContactState = { success: false, message: null as string | null };
+const initialState: ContactState = { success: false, message: null };
 
-export default function Contact() {
-  const { t } = useI18n();
-  const [state, formAction, pending] = useActionState(
+const fieldClass =
+  "w-full rounded-md border border-light-outline-variant bg-light-surface px-md py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-0";
+
+export function Contact() {
+  const [state, formAction, isPending] = useActionState(
     sendContactMessage,
-    initialContactState,
+    initialState,
   );
   const formRef = useRef<HTMLFormElement>(null);
 
-  // clear the form once the message is delivered
+  // clear the fields once the message went through
   useEffect(() => {
-    if (state.success) {
-      formRef.current?.reset();
-    }
+    if (state.success) formRef.current?.reset();
   }, [state.success]);
 
-  // toast feedback for the latest server-action result
-  useEffect(() => {
-    if (state.message === null) return; // initial state, nothing sent yet
-
-    if (state.success) {
-      toast.success(t("toast_success"), {
-        description: t("toast_success_desc"),
-      });
-      return;
-    }
-
-    toast.error(t("toast_error"), {
-      description: state.message,
-    });
-  }, [state, t]);
-
   return (
-    <footer id="contact" className="scroll-mt-24">
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-6 py-16 sm:px-10 md:py-20 lg:grid-cols-2 lg:gap-16 lg:px-[3%] lg:py-24">
-        {/* Intro */}
-        <Reveal x={-40} y={0}>
-          <div className="flex h-full flex-col">
-            <h2 className="display-heading text-4xl text-foreground sm:text-5xl md:text-6xl">
-              {t("contact_heading")}
-            </h2>
+    <section id="contact" className="mx-auto max-w-6xl px-lg py-section-lg">
+      <Reveal
+        as="div"
+        delay={0.05}
+        y={28}
+        className="grid items-start gap-2xl rounded-2xl bg-light-inverse-surface p-xl text-light-inverse-on-surface lg:grid-cols-2 lg:p-2xl"
+      >
+        <div className="flex items-center h-full">
+          <Reveal
+            as="h2"
+            delay={0.14}
+            y={20}
+            className="font-headline text-headline-lg text-light-inverse-on-surface text-balance"
+          >
+            {contact.title}
+          </Reveal>
+        </div>
 
-            <p className="mt-5 text-sm text-secondary">
-              {t("contact_hello")}{" "}
-              <a
-                href={`mailto:${portfolio.email}`}
-                className="text-foreground underline underline-offset-4 hover:text-lime-text"
-              >
-                {portfolio.email}
-              </a>
-            </p>
-
-            <p className="mt-2 text-sm text-secondary">
-              {t("contact_resume_pre")}{" "}
-              <a
-                href={portfolio.resume}
-                download
-                className="text-foreground underline underline-offset-4 hover:text-lime-text"
-              >
-                {t("contact_resume")}
-              </a>
-            </p>
-
-            <div className="mt-8 flex items-center gap-4">
-              {socials.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={social.label}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-card text-lime-text transition hover:bg-lime hover:text-[#1a2a00]"
-                >
-                  <social.icon size={16} />
-                </a>
-              ))}
-            </div>
-
-            <p className="mt-16 text-xs text-secondary lg:mt-auto lg:pt-20">
-              © {new Date().getFullYear()} {portfolio.name}
-            </p>
-          </div>
-        </Reveal>
-
-        {/* Form */}
-        <Reveal delay={0.1}>
+        <Reveal className="min-w-0" delay={0.18} y={24}>
           <form
             ref={formRef}
             action={formAction}
-            className="space-y-5 rounded-2xl border border-[#484848]/60 bg-card/40 p-5 backdrop-blur-[4px] sm:p-6"
+            className="flex flex-col gap-md rounded-xl bg-light-surface p-lg text-light-on-surface"
           >
-            <div>
+            <Reveal as="div" delay={0.24} y={14}>
               <label
-                htmlFor="name"
-                className="mb-2 block text-xs text-secondary"
+                htmlFor="contact-name"
+                className="mb-xs block font-label text-label-sm text-light-on-surface"
               >
-                {t("form_name")}
+                {contact.fields.name.label}
               </label>
               <input
-                id="name"
+                id="contact-name"
                 name="name"
+                type="text"
                 required
-                autoComplete="name"
-                placeholder={t("form_name_placeholder")}
-                className={inputClasses}
+                placeholder={contact.fields.name.placeholder}
+                className={fieldClass}
               />
-            </div>
+            </Reveal>
 
-            <div>
+            <Reveal as="div" delay={0.3} y={14}>
               <label
-                htmlFor="email"
-                className="mb-2 block text-xs text-secondary"
+                htmlFor="contact-email"
+                className="mb-xs block font-label text-label-sm text-light-on-surface"
               >
-                {t("form_email")}
+                {contact.fields.email.label}
               </label>
               <input
-                id="email"
+                id="contact-email"
                 name="email"
                 type="email"
                 required
-                autoComplete="email"
-                placeholder={t("form_email_placeholder")}
-                className={inputClasses}
+                dir="ltr"
+                placeholder={contact.fields.email.placeholder}
+                className={`${fieldClass} text-left`}
               />
-            </div>
+            </Reveal>
 
-            <div>
+            <Reveal as="div" delay={0.36} y={14}>
               <label
-                htmlFor="subject"
-                className="mb-2 block text-xs text-secondary"
+                htmlFor="contact-message"
+                className="mb-xs block font-label text-label-sm text-light-on-surface"
               >
-                {t("form_subject")}
-              </label>
-              <input
-                id="subject"
-                name="subject"
-                required
-                placeholder={t("form_subject_placeholder")}
-                className={inputClasses}
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="message"
-                className="mb-2 block text-xs text-secondary"
-              >
-                {t("form_message")}
+                {contact.fields.message.label}
               </label>
               <textarea
-                id="message"
+                id="contact-message"
                 name="message"
-                rows={5}
+                rows={3}
                 required
-                placeholder={t("form_message_placeholder")}
-                className={`${inputClasses} resize-y`}
+                placeholder={contact.fields.message.placeholder}
+                className={fieldClass}
               />
-            </div>
+            </Reveal>
 
-            <button
+            <Reveal
+              as="button"
               type="submit"
-              disabled={pending}
-              className="rounded-full bg-lime px-7 py-3 text-[11px] font-bold uppercase tracking-widest text-[#1a2a00] transition hover:bg-lime-hover disabled:cursor-wait disabled:opacity-60"
+              disabled={isPending}
+              delay={0.44}
+              y={14}
+              scale={0.97}
+              className="inline-flex items-center justify-center gap-xs rounded-full bg-light-primary px-lg py-3 font-label text-label-lg text-light-on-primary transition-colors duration-150 ease-out hover:bg-light-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {pending ? t("form_sending") : t("form_submit")}
-            </button>
+              <span>{isPending ? "جارٍ الإرسال..." : contact.submit}</span>
+              <Send size={16} aria-hidden="true" />
+            </Reveal>
+
+            <p aria-live="polite">
+              {state.success && (
+                <span className="font-body text-body-sm text-upwork-green">
+                  {contact.success}
+                </span>
+              )}
+              {!state.success && state.message && (
+                <span dir="ltr" className="font-body text-body-sm text-red-600">
+                  {state.message}
+                </span>
+              )}
+            </p>
           </form>
         </Reveal>
-      </div>
-    </footer>
+      </Reveal>
+    </section>
   );
 }

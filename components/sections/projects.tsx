@@ -1,122 +1,129 @@
-"use client";
+import clsx from "clsx";
+import Image from "next/image";
 
-import { FaArrowUpRightFromSquare, FaGithub } from "react-icons/fa6";
-import { featuredProjects, type FeaturedProject } from "@/components/data";
-import Reveal from "@/components/sections/reveal";
-import ProjectImage from "@/components/sections/project-image";
-import { projectDescription, useI18n } from "@/components/providers/i18n";
-import { cn } from "@/lib/utils";
+import { projects } from "./content";
+import { Reveal } from "./reveal";
+import { TechChip } from "./tech-icon";
 
-function ProjectRow({ label, value }: { label: string; value: string }) {
+export function Projects() {
   return (
-    <div className="flex items-center justify-between border-b border-muted-line py-3 text-sm">
-      <span className="text-foreground">{label}</span>
-      <span className="text-secondary">{value}</span>
-    </div>
-  );
-}
-
-export function ProjectLinks({ project }: { project: FeaturedProject }) {
-  const { t } = useI18n();
-  const linkClasses =
-    "inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-lime-text underline underline-offset-4 transition hover:text-white dark:hover:text-foreground";
-
-  return (
-    <div className="flex items-center gap-6">
-      {project.liveUrl && (
-        <a
-          href={project.liveUrl}
-          target="_blank"
-          rel="noreferrer"
-          className={linkClasses}
-        >
-          {t("project_live")}
-          <FaArrowUpRightFromSquare className="size-3" aria-hidden />
-        </a>
-      )}
-      {project.githubUrl && (
-        <a
-          href={project.githubUrl}
-          target="_blank"
-          rel="noreferrer"
-          className={linkClasses}
-        >
-          {t("project_github")}
-          <FaGithub className="size-3.5" aria-hidden />
-        </a>
-      )}
-    </div>
-  );
-}
-
-function ProjectCard({ project }: { project: FeaturedProject }) {
-  const { t, locale } = useI18n();
-  const description = projectDescription(
-    locale,
-    project.description,
-    project.descriptionAr,
-  );
-  return (
-    <article
-      id={project.id}
-      className="grid gap-8 rounded-2xl md:grid-cols-[1fr_1.1fr] md:gap-10"
+    <section
+      id="projects"
+      className="border-y border-light-outline-variant bg-light-surface-container-low"
     >
-      {/* Preview card — transparent so the page background shows through */}
-      <div className="relative rounded-2xl p-4 transition-colors duration-300 sm:p-0">
-        <ProjectImage project={project} />
-      </div>
-
-      {/* Info */}
-      <div className="flex flex-col justify-center">
-        <h3 className="display-heading text-2xl leading-tight text-foreground sm:text-3xl ">
-          {project.title}
-        </h3>
-
-        <p className="mt-4 text-sm text-secondary">{description}</p>
-
-        <div className="my-6">
-          <p className="pb-3 text-[11px] font-bold uppercase tracking-widest text-foreground">
-            {t("project_info")}
-          </p>
-          <ProjectRow label={t("project_year")} value={project.year} />
-          <ProjectRow label={t("project_role")} value={project.role} />
-          {project.technologies.length > 0 && (
-            <ProjectRow
-              label={t("project_stack")}
-              value={project.technologies.slice(0, 4).join(", ")}
-            />
-          )}
+      <div className="mx-auto max-w-6xl px-lg py-section-lg">
+        <div className="mb-2xl">
+          <Reveal
+            as="h2"
+            delay={0.05}
+            y={24}
+            className="mt-xs font-headline text-headline-lg text-light-on-surface"
+          >
+            {projects.title}
+          </Reveal>
         </div>
 
-        <ProjectLinks project={project} />
-      </div>
-    </article>
-  );
-}
+        <div className="grid items-stretch gap-xl lg:grid-cols-2">
+          {projects.items.map((project, index) => (
+            <Reveal
+              as="article"
+              key={project.id}
+              delay={0.12 + index * 0.12}
+              y={28}
+              scale={0.985}
+              className="flex h-full flex-col overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface"
+            >
+              <Reveal
+                as="div"
+                delay={0.2 + index * 0.12}
+                y={0}
+                scale={0.96}
+                className="relative h-64 overflow-hidden border-b border-light-outline-variant bg-light-surface-container"
+              >
+                <Image
+                  src={project.image}
+                  alt={project.imageAlt}
+                  fill
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  className="object-cover"
+                />
+              </Reveal>
 
-export default function Projects() {
-  const { t, locale } = useI18n();
-  return (
-    <section id="work" className="section-divider scroll-mt-24">
-      <div className="mx-auto max-w-[1200px] px-6 py-16 sm:px-10 md:py-20 lg:px-[3%] lg:py-24">
-        <Reveal>
-          <h2 className="display-heading text-4xl text-foreground sm:text-5xl md:text-6xl">
-            {t("projects_heading")}
-          </h2>
-          <p
-            className={cn(
-              "max-w-md text-sm text-secondary",
-              locale === "ar" ? "mt-10" : "mt-4",
-            )}
-          >
-            {t("projects_blurb")}
-          </p>
-        </Reveal>
+              <div className="flex flex-1 flex-col justify-between gap-lg p-lg">
+                <div className="flex flex-col gap-md">
+                  <div className="flex flex-wrap items-center justify-between gap-sm">
+                    <Reveal
+                      as="h3"
+                      dir="ltr"
+                      delay={0.28 + index * 0.12}
+                      y={14}
+                      className="font-headline text-headline-md text-light-on-surface"
+                    >
+                      {project.title}
+                    </Reveal>
+                    <Reveal
+                      as="span"
+                      dir="ltr"
+                      delay={0.34 + index * 0.12}
+                      y={14}
+                      scale={0.9}
+                      className="rounded-full bg-light-secondary-container px-md py-1 font-mono text-label-sm text-light-on-secondary-container"
+                    >
+                      {project.tag}
+                    </Reveal>
+                  </div>
 
-        <div className="mt-14 space-y-16 md:mt-20 md:space-y-20">
-          {featuredProjects.map((project, index) => (
-            <Reveal key={project.id} x={index % 2 === 0 ? -40 : 40} y={0}>
-              <ProjectCard project={project} />
+                  <Reveal
+                    as="p"
+                    delay={0.4 + index * 0.12}
+                    y={16}
+                    className="font-body text-body-md text-light-on-surface-variant text-pretty"
+                  >
+                    {project.description}
+                  </Reveal>
+
+                  <Reveal as="div" delay={0.46 + index * 0.12} y={16}>
+                    <Reveal
+                      as="span"
+                      delay={0.5 + index * 0.12}
+                      y={8}
+                      className="inline-block font-label text-label-sm text-light-on-surface"
+                    >
+                      {project.featuresTitle}
+                    </Reveal>
+                    <ul
+                      className={clsx(
+                        "mt-sm gap-x-md gap-y-xs font-body text-body-sm text-light-on-surface-variant",
+                        project.columns === 2
+                          ? "grid sm:grid-cols-2"
+                          : "flex flex-col",
+                      )}
+                    >
+                      {project.features.map((feature, featureIndex) => (
+                        <Reveal
+                          as="li"
+                          key={feature}
+                          delay={0.56 + index * 0.12 + featureIndex * 0.035}
+                          y={10}
+                        >
+                          • {feature}
+                        </Reveal>
+                      ))}
+                    </ul>
+                  </Reveal>
+                </div>
+
+                <Reveal
+                  as="div"
+                  delay={0.58 + index * 0.12}
+                  y={14}
+                  className="flex flex-wrap gap-xs border-t border-light-outline-variant pt-md"
+                >
+                  {project.tech.map((item, techIndex) => (
+                    <TechChip key={item} name={item} delay={0.03 * techIndex} />
+                  ))}
+                </Reveal>
+              </div>
             </Reveal>
           ))}
         </div>

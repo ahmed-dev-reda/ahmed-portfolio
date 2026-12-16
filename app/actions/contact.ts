@@ -23,7 +23,6 @@ export async function sendContactMessage(
 
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
-  const subject = String(formData.get("subject") ?? "").trim();
   const message = String(formData.get("message") ?? "").trim();
 
   if (!name || !email || !message) {
@@ -44,7 +43,7 @@ export async function sendContactMessage(
         access_key: accessKey,
         name,
         email,
-        subject: subject || "New message from the portfolio",
+        subject: "New message from the portfolio",
         message: `${message}\n\n— Sent from the portfolio contact form by ${name} (${email})`,
         from_name: "Portfolio — Contact Form",
         replyto: email,

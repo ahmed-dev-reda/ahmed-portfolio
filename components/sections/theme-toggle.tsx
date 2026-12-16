@@ -1,53 +1,70 @@
 "use client";
 
-import { useEffect, useState, type MouseEvent } from "react";
+import { Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
+import { type MouseEvent, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
-import { useTheme, type ThemeProviderProps } from "next-themes";
-import { FiMoon, FiSun } from "react-icons/fi";
+
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (update?: () => void | Promise<void>) => {
+    ready: Promise<void>;
+  };
+};
+
+const subscribe = () => () => {};
 
 /**
- * Theme toggle with a circular reveal: the new theme spreads out from the
- * button as a growing circle until it covers the whole page (View Transitions
- * API). Falls back to an instant switch when the API is unavailable, and
- * switches instantly for users who prefer reduced motion.
+ * Hydration-safe "mounted" flag: `false` during SSR / hydration, `true`
+ * afterwards, without calling setState from an effect.
  */
-export default function ThemeToggle() {
+function useMounted() {
+  return useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+}
+
+const REVEAL_DURATION_MS = 1200;
+
+type ThemeToggleProps = {
+  /** Called right as the theme switches, e.g. to dismiss the menu. */
+  onToggle?: () => void;
+};
+
+/**
+ * Theme switch backed by next-themes. When View Transitions are available,
+ * the new theme is revealed as a circle growing from the button's centre;
+ * otherwise (or with reduced motion) the theme flips instantly.
+ */
+export function ThemeToggle({ onToggle }: ThemeToggleProps) {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
+  const isDark = mounted && resolvedTheme === "dark";
 
-  useEffect(() => setMounted(true), []);
-
-  const isDark = mounted ? resolvedTheme === "dark" : true;
-
-  async function toggleTheme(event: MouseEvent<HTMLButtonElement>) {
-    const nextTheme: string = isDark ? "light" : "dark";
+  const toggleTheme = (event: MouseEvent<HTMLButtonElement>) => {
+    const nextTheme = isDark ? "light" : "dark";
     const button = event.currentTarget;
-
-    // anchor the reveal at the button's centre
     const rect = button.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
 
+    const doc = document as ViewTransitionDocument;
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    type DocWithVT = Document & {
-      startViewTransition?: (update?: () => void | Promise<void>) => {
-        ready: Promise<void>;
-      };
-    };
-
-    const docChanged = () =>
+    let applied = false;
+    const applyTheme = () => {
+      applied = true;
       flushSync(() => {
         setTheme(nextTheme);
+        onToggle?.();
       });
+    };
 
-    const doc = document as DocWithVT;
-
-    // instant switch if the API is missing or motion is disabled
     if (reducedMotion || typeof doc.startViewTransition !== "function") {
-      docChanged();
+      applyTheme();
       return;
     }
 
@@ -56,42 +73,50 @@ export default function ThemeToggle() {
       Math.max(y, window.innerHeight - y),
     );
 
-    const transition = doc.startViewTransition(docChanged);
-
-    // the theme applies regardless; only the reveal animation can be aborted
-    // (racing transitions or unsupported states throw on `ready`)
+    let transition: { ready: Promise<void> };
     try {
-      await transition.ready;
-
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${endRadius}px at ${x}px ${y}px)`,
-          ],
-        },
-        {
-          duration: 650,
-          easing: "ease-in-out",
-          pseudoElement: "::view-transition-new(root)",
-        },
-      );
+      transition = doc.startViewTransition(applyTheme);
     } catch {
-      // transition was aborted — the theme is already switched, nothing to do
+      if (!applied) applyTheme();
+      return;
     }
-  }
+
+    // The theme is already switched by the callback; only the reveal itself
+    // can be interrupted (e.g. by clicking the button again mid-transition).
+    void transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: REVEAL_DURATION_MS,
+            easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+      })
+      .catch(() => {});
+  };
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      className="flex h-9 w-9 items-center justify-center rounded-full bg-card text-foreground transition-colors duration-200 hover:bg-lime hover:text-[#1a2a00] "
+      aria-label={
+        isDark ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن"
+      }
+      className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-sm rounded-full border border-light-outline-variant bg-light-surface px-md font-label text-label-lg text-light-on-surface transition-colors duration-150 ease-out hover:bg-light-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
     >
-      {isDark ? <FiSun size={16} /> : <FiMoon size={16} />}
+      {isDark ? (
+        <Sun size={18} aria-hidden="true" />
+      ) : (
+        <Moon size={18} aria-hidden="true" />
+      )}
+      <span>المظهر</span>
     </button>
   );
 }
-
-// keep next-themes' light type resolution happy when reusing props elsewhere
-export type ThemeValue = ThemeProviderProps["themes"];
