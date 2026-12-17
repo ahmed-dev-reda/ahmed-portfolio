@@ -11,13 +11,13 @@ export async function sendContactMessage(
   prevState: ContactState,
   formData: FormData,
 ): Promise<ContactState> {
-  const accessKey = process.env.WEB3FORMS_ACCESS_KEY;
+  const accessKey = process.env.WEB3FORMS_ACCESS_KEY?.trim();
 
   if (!accessKey) {
     return {
       success: false,
       message:
-        "Contact form is not configured: add WEB3FORMS_ACCESS_KEY to .env (get one free at web3forms.com).",
+        "نموذج التواصل غير مفعّل حاليًا. أضف WEB3FORMS_ACCESS_KEY إلى .env.local.",
     };
   }
 
@@ -28,9 +28,33 @@ export async function sendContactMessage(
   if (!name || !email || !message) {
     return {
       success: false,
-      message: "Name, email and message are required.",
+      message: "يرجى ملء جميع الحقول المطلوبة.",
     };
   }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return {
+      success: false,
+      message: "يرجى إدخال بريد إلكتروني صحيح.",
+    };
+  }
+
+  if (formData.get("botcheck")) {
+    return {
+      success: false,
+      message: "تعذر إرسال الرسالة، حاول مرة أخرى.",
+    };
+  }
+
+  const payload: Record<string, string | boolean> = {
+    access_key: accessKey,
+    name,
+    email,
+    subject: `رسالة جديدة من ${name} — Portfolio`,
+    message: `${message}\n\n— أُرسلت من نموذج التواصل في الموقع بواسطة ${name} (${email})`,
+    from_name: "Ahmed Reda Portfolio",
+    replyto: email,
+  };
 
   try {
     const res = await fetch(W3FORMS_URL, {
@@ -39,31 +63,26 @@ export async function sendContactMessage(
         "Content-Type": "application/json",
         Accept: "application/json",
       },
-      body: JSON.stringify({
-        access_key: accessKey,
-        name,
-        email,
-        subject: "New message from the portfolio",
-        message: `${message}\n\n— Sent from the portfolio contact form by ${name} (${email})`,
-        from_name: "Portfolio — Contact Form",
-        replyto: email,
-      }),
+      body: JSON.stringify(payload),
     });
 
-    const json = (await res.json()) as { success: boolean; message?: string };
+    const json = (await res.json().catch(() => null)) as {
+      success?: boolean;
+      message?: string;
+    } | null;
 
-    if (json.success) {
+    if (res.ok && json?.success) {
       return { success: true, message: null };
     }
 
     return {
       success: false,
-      message: json.message ?? "Sending failed, try again later.",
+      message: json?.message ?? "تعذر إرسال الرسالة، حاول مرة أخرى لاحقًا.",
     };
   } catch {
     return {
       success: false,
-      message: "Unexpected error, try again later.",
+      message: "حدث خطأ غير متوقع، حاول مرة أخرى لاحقًا.",
     };
   }
 }

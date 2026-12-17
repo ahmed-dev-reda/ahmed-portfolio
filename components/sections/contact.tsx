@@ -50,6 +50,16 @@ export function Contact() {
             action={formAction}
             className="flex flex-col gap-md rounded-xl bg-light-surface p-lg text-light-on-surface"
           >
+            {/* Web3Forms honeypot: real visitors never see or check this. */}
+            <input
+              type="checkbox"
+              name="botcheck"
+              className="hidden"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+            />
+
             <Reveal as="div" delay={0.24} y={14}>
               <label
                 htmlFor="contact-name"
@@ -122,7 +132,7 @@ export function Contact() {
                 </span>
               )}
               {!state.success && state.message && (
-                <span dir="ltr" className="font-body text-body-sm text-red-600">
+                <span dir="auto" className="font-body text-body-sm text-red-600">
                   {state.message}
                 </span>
               )}

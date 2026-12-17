@@ -26,7 +26,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Environment
 
-Add `WEB3FORMS_ACCESS_KEY` to `.env.local` to enable the contact form (get a free key at [web3forms.com](https://web3forms.com)).
+Copy `.env.example` to `.env.local` and set `WEB3FORMS_ACCESS_KEY` (get a free key at [web3forms.com](https://web3forms.com)). Restart the dev server after adding the key.
 
 ## Scripts
 
