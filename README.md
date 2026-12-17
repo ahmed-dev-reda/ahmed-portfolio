@@ -13,7 +13,7 @@ Arabic RTL portfolio for **Ahmed Reda**, Frontend Developer, built with Next.js,
 | Motion | motion (reveal animations, FAQ accordion) |
 | Icons | lucide-react, react-icons |
 | Marquee | react-fast-marquee |
-| Contact form | Next.js Server Action + Web3Forms |
+| Contact form | Web3Forms (client-side AJAX submission) |
 
 ## Getting Started
 
@@ -26,7 +26,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Environment
 
-Copy `.env.example` to `.env.local` and set `WEB3FORMS_ACCESS_KEY` (get a free key at [web3forms.com](https://web3forms.com)). Restart the dev server after adding the key.
+Add `WEB3FORMS_ACCESS_KEY` to `.env.local` (get a free key at [web3forms.com](https://web3forms.com)). Restart the dev server after adding the key.
 
 ## Scripts
 
@@ -44,7 +44,6 @@ app/
   layout.tsx           fonts, metadata, ThemeProvider
   page.tsx             hero, about, projects, FAQ, contact, footer
   globals.css          Tailwind theme tokens + light/dark palettes
-  actions/contact.ts   contact form server action
   robots.ts, sitemap.ts
 components/sections/
   site-header.tsx      fixed header + full-screen menu + theme/social bar

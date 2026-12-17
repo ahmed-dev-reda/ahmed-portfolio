@@ -44,7 +44,7 @@ type RevealProps<T extends RevealTag> = RevealAnimationProps & {
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const DURATION = 0.7;
-const VIEWPORT_AMOUNT = 0.3;
+const VIEWPORT_AMOUNT = 0.2;
 
 /**
  * Fades and slides its children into place the first time they enter the

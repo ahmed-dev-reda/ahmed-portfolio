@@ -19,7 +19,7 @@ export default function RootPage() {
         <Projects />
 
         <Faq />
-        <Contact />
+        <Contact accessKey={process.env.WEB3FORMS_ACCESS_KEY} />
       </main>
 
       <SiteFooter />
