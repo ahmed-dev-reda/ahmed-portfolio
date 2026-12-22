@@ -3,6 +3,7 @@ import { ArrowUp } from "lucide-react";
 import { footer, site } from "./content";
 import { Reveal } from "./reveal";
 import { FaGithub, FaLinkedin } from "react-icons/fa6";
+import { ThemeToggle } from "./theme-toggle";
 
 export function SiteFooter() {
   const socialLinks = [
@@ -99,16 +100,19 @@ export function SiteFooter() {
               `© ${new Date().getFullYear()} ${site.nameAr}.`}
           </Reveal>
 
-          <Reveal
-            as="a"
-            href="#hero"
-            delay={0.42}
-            y={10}
-            scale={0.95}
-            className="inline-flex items-center gap-xs font-label text-label-lg text-light-on-surface transition-colors hover:text-light-on-surface-variant"
-          >
-            <span>{footer.backToTop}</span>
-            <ArrowUp size={16} aria-hidden="true" />
+          <Reveal className="flex gap-2">
+            <ThemeToggle />
+            <Reveal
+              as="a"
+              href="#hero"
+              delay={0.42}
+              y={10}
+              scale={0.95}
+              className="inline-flex items-center gap-xs font-label text-label-lg text-light-on-surface transition-colors hover:text-light-on-surface-variant"
+            >
+              <span>{footer.backToTop}</span>
+              <ArrowUp size={16} aria-hidden="true" />
+            </Reveal>
           </Reveal>
         </Reveal>
       </Reveal>

@@ -109,14 +109,13 @@ export function ThemeToggle({ onToggle }: ThemeToggleProps) {
       aria-label={
         isDark ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن"
       }
-      className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-sm rounded-full border border-light-outline-variant bg-light-surface px-md font-label text-label-lg text-light-on-surface transition-colors duration-150 ease-out hover:bg-light-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
+      className="size-10 shrink-0 cursor-pointer rounded-full border border-light-outline-variant bg-light-surface p-0 flex items-center justify-center font-label text-label-lg text-light-on-surface transition-colors duration-150 ease-out hover:bg-light-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
     >
       {isDark ? (
         <Sun size={18} aria-hidden="true" />
       ) : (
         <Moon size={18} aria-hidden="true" />
       )}
-      <span>المظهر</span>
     </button>
   );
 }
